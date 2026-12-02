@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
@@ -30,7 +29,9 @@ class AuthController extends Controller
 
         $hash = (string) config('catalogue.admin_password_hash');
 
-        if ($hash === '' || ! Hash::check((string) $request->validated('password'), $hash)) {
+        // password_verify detects the hash algorithm (bcrypt, argon2id, ...)
+        // instead of relying on the configured hasher, which used to throw.
+        if ($hash === '' || ! password_verify((string) $request->validated('password'), $hash)) {
             RateLimiter::hit($key, 60);
 
             throw ValidationException::withMessages([
