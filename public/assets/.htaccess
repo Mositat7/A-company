@@ -1,0 +1,8 @@
+<IfModule mod_headers.c>
+    <FilesMatch "\.(?:jpg|jpeg|png|webp|svg|woff2)$">
+        Header set Cache-Control "public, max-age=86400"
+    </FilesMatch>
+    <FilesMatch "^(?:.+-[a-f0-9]{12}-(?:preview|detail)\.webp|[a-f0-9]{24}-(?:preview|detail)\.webp|vazirmatn-v16-[a-z-]+\.woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
