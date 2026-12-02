@@ -1,0 +1,327 @@
+const normalize = text => text.toLowerCase().replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\s\u200c]/g, '');
+
+function searchable(inputId, listId, emptyId) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const rows = [...document.getElementById(listId).children];
+  const empty = document.getElementById(emptyId);
+  const update = () => {
+    const query = normalize(input.value);
+    for (const row of rows) row.hidden = !normalize(row.dataset.name).includes(query);
+    empty.hidden = rows.some(row => !row.hidden);
+  };
+  input.addEventListener('input', update);
+  update();
+}
+
+searchable('record-search', 'record-list', 'list-empty');
+searchable('media-search', 'media-list', 'media-empty');
+
+const parentCategory = document.getElementById('parent');
+if (parentCategory) {
+  const field = document.getElementById('category-brand-field');
+  const brand = document.getElementById('category-brand');
+  const updateRootBrand = () => {
+    field.hidden = brand.disabled = Boolean(parentCategory.value);
+  };
+  parentCategory.addEventListener('change', updateRootBrand);
+  updateRootBrand();
+}
+
+const productCategory = document.getElementById('category');
+if (productCategory) {
+  const brand = document.getElementById('brand');
+  const updateCategoryOptions = () => {
+    for (const option of productCategory.options) {
+      option.hidden = option.disabled = Boolean(option.dataset.brand && option.dataset.brand !== brand.value);
+    }
+    if (productCategory.selectedOptions[0]?.disabled) productCategory.value = '';
+  };
+  brand.addEventListener('change', updateCategoryOptions);
+  updateCategoryOptions();
+}
+
+const choicePicker = document.getElementById('choice-picker');
+if (choicePicker && typeof choicePicker.showModal === 'function') {
+  const title = document.getElementById('choice-title');
+  const search = document.getElementById('choice-search');
+  const list = document.getElementById('choice-options');
+  const empty = document.getElementById('choice-empty');
+  let current;
+
+  function renderChoices() {
+    const query = normalize(search.value);
+    list.replaceChildren();
+    for (const option of current.options) {
+      if (option.disabled || option.hidden || (current.required && !option.value) || !normalize(option.text).includes(query)) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.value = option.value;
+      button.setAttribute('aria-pressed', String(option.selected));
+      const label = document.createElement('strong');
+      label.textContent = option.dataset.title || option.text;
+      button.append(label);
+      if (option.dataset.title && option.text !== option.dataset.title) {
+        const path = document.createElement('small');
+        path.textContent = option.text;
+        button.append(path);
+      }
+      list.append(button);
+    }
+    empty.hidden = Boolean(list.childElementCount);
+    list.scrollTop = 0;
+  }
+  search.addEventListener('input', renderChoices);
+  list.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    current.value = button.dataset.value;
+    current.dispatchEvent(new Event('change', { bubbles: true }));
+    choicePicker.close();
+  });
+  choicePicker.addEventListener('keydown', event => {
+    const down = event.key === 'ArrowDown';
+    if (!down && event.key !== 'ArrowUp') return;
+    const active = document.activeElement;
+    if (active !== search && !list.contains(active)) return;
+    event.preventDefault();
+    (active === search ? list.firstElementChild : down ? active.nextElementSibling : active.previousElementSibling || search)?.focus();
+  });
+  for (const select of document.querySelectorAll('.editor select')) {
+    const label = select.labels[0];
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.id = select.id + '-trigger';
+    trigger.className = 'choice-trigger';
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', choicePicker.id);
+    label.htmlFor = trigger.id;
+    select.after(trigger);
+    select.hidden = true;
+    function sync() {
+      trigger.textContent = select.selectedOptions[0]?.text || '';
+      trigger.setAttribute('aria-label', label.textContent + '، ' + trigger.textContent);
+      trigger.classList.toggle('has-value', Boolean(select.value));
+    }
+    sync();
+    select.form.addEventListener('change', sync);
+    function open() {
+      current = select;
+      title.textContent = label.textContent;
+      search.value = '';
+      renderChoices();
+      choicePicker.showModal();
+      search.focus();
+    }
+    trigger.addEventListener('click', open);
+    select.addEventListener('invalid', event => {
+      event.preventDefault();
+      if (select.form.querySelector(':invalid') === select && !choicePicker.open) {
+        trigger.focus();
+        open();
+      }
+    });
+  }
+}
+
+const distributionUrl = document.getElementById('distribution-url');
+if (distributionUrl) {
+  distributionUrl.value = new URL(distributionUrl.value, document.baseURI).href;
+  distributionUrl.addEventListener('focus', () => distributionUrl.select());
+}
+
+for (const form of document.querySelectorAll('form[data-confirm]')) {
+  form.addEventListener('submit', event => {
+    if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+  });
+}
+
+const copyFallback = document.getElementById('copy-fallback');
+if (copyFallback) {
+  const status = document.getElementById('copy-status');
+  const input = document.getElementById('copy-url');
+  for (const button of document.querySelectorAll('[data-copy-url]')) {
+    button.addEventListener('click', async () => {
+      const url = new URL(button.dataset.copyUrl, document.baseURI).href;
+      copyFallback.hidden = true;
+      let copied = false;
+      if (navigator.clipboard) {
+        try {
+          await navigator.clipboard.writeText(url);
+          copied = true;
+        } catch {
+          // The selectable link also works in browsers that block clipboard access.
+        }
+      }
+      if (!copied) {
+        input.value = url;
+        copyFallback.hidden = false;
+        input.focus();
+        input.select();
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          // Keep the URL selected for manual copying.
+        }
+        if (copied) {
+          copyFallback.hidden = true;
+          button.focus();
+        }
+      }
+      status.textContent = copied ? 'لینک کاتالوگ کپی شد.' : 'لینک انتخاب شد. آن را کپی کنید.';
+    });
+  }
+}
+
+const smsForm = document.getElementById('sms-form');
+if (smsForm) {
+  const button = smsForm.querySelector('button[type="submit"]');
+  const initiallyDisabled = button.disabled;
+  smsForm.addEventListener('submit', () => { button.disabled = true; });
+  window.addEventListener('pageshow', () => { button.disabled = initiallyDisabled; });
+}
+
+const picker = document.getElementById('media-picker');
+const uploadStatus = document.getElementById('upload-status');
+if (uploadStatus && typeof uploadStatus.showModal === 'function') {
+  const photo = document.getElementById('photo');
+  const form = photo.form;
+  const submit = form.querySelector('button[type="submit"]');
+  const title = document.getElementById('upload-title');
+  const detail = document.getElementById('upload-detail');
+  const initialTitle = title.textContent;
+  const initialDetail = detail.textContent;
+  function resetUpload() {
+    uploadStatus.close();
+    submit.disabled = false;
+    title.textContent = initialTitle;
+    detail.textContent = initialDetail;
+  }
+  uploadStatus.addEventListener('cancel', event => event.preventDefault());
+  window.addEventListener('pageshow', resetUpload);
+  photo.addEventListener('change', () => photo.setCustomValidity(''));
+  form.addEventListener('submit', async event => {
+    const file = photo.files[0];
+    if (!file) return;
+    event.preventDefault();
+    if (uploadStatus.open) return;
+    if (file.size > 8 * 1024 * 1024) {
+      photo.setCustomValidity('حجم عکس باید حداکثر ۸ مگابایت باشد.');
+      photo.reportValidity();
+      return;
+    }
+    submit.disabled = true;
+    uploadStatus.showModal();
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      if (img.naturalWidth * img.naturalHeight > 25000000) {
+        resetUpload();
+        photo.setCustomValidity('اندازهٔ عکس باید حداکثر ۲۵ مگاپیکسل باشد.');
+        photo.reportValidity();
+        return;
+      }
+      const ratio = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * ratio));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * ratio));
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.82));
+      if (blob?.type === 'image/webp' && blob.size && blob.size <= 8 * 1024 * 1024 &&
+          (file.type !== 'image/webp' || ratio < 1 || blob.size < file.size)) {
+        const transfer = new DataTransfer();
+        transfer.items.add(new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', {type: blob.type}));
+        photo.files = transfer.files;
+      }
+    } catch {
+      // PHP validates and converts the original when browser encoding is unavailable.
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    title.textContent = 'در حال بارگذاری عکس';
+    detail.textContent = 'تصویر ارسال و در کتابخانه ذخیره می‌شود.';
+    HTMLFormElement.prototype.submit.call(form);
+  });
+}
+
+if (picker) {
+  const pickPhoto = document.getElementById('pick-photo');
+  const image = document.getElementById('image');
+  const preview = document.getElementById('photo-preview');
+  const name = document.getElementById('photo-name');
+  const clear = document.getElementById('clear-photo');
+
+  if (pickPhoto && image) {
+    pickPhoto.addEventListener('click', () => picker.showModal());
+    for (const choice of picker.querySelectorAll('[data-image]')) {
+      choice.addEventListener('click', () => {
+        image.value = choice.dataset.image;
+        preview.replaceChildren(choice.firstElementChild.cloneNode(true));
+        name.textContent = choice.dataset.name;
+        if (clear) clear.hidden = false;
+        picker.close();
+      });
+    }
+    clear?.addEventListener('click', () => {
+      image.value = '';
+      const placeholder = document.createElement('span');
+      placeholder.className = 'thumb empty-thumb';
+      placeholder.setAttribute('aria-hidden', 'true');
+      preview.replaceChildren(placeholder);
+      name.textContent = 'عکسی انتخاب نشده است';
+      clear.hidden = true;
+      pickPhoto.focus();
+    });
+  }
+
+  const settingsTriggers = [...document.querySelectorAll('[data-media-target]')];
+
+  if (settingsTriggers.length) {
+    let target = null;
+
+    const reset = id => {
+      const trigger = settingsTriggers.find(item => item.dataset.mediaTarget === id);
+      const input = document.getElementById(id);
+      const box = trigger && document.getElementById(trigger.dataset.mediaPreview);
+      const label = trigger && document.getElementById(trigger.dataset.mediaName);
+      if (input) input.value = '';
+      if (box) {
+        const placeholder = document.createElement('span');
+        placeholder.className = 'thumb empty-thumb';
+        placeholder.setAttribute('aria-hidden', 'true');
+        box.replaceChildren(placeholder);
+      }
+      if (label) label.textContent = trigger.dataset.mediaTarget === 'site_logo' ? 'لوگویی انتخاب نشده است' : 'عکسی انتخاب نشده است';
+      const clearButton = document.querySelector(`[data-media-clear="${id}"]`);
+      if (clearButton) clearButton.hidden = true;
+    };
+
+    for (const trigger of settingsTriggers) {
+      trigger.addEventListener('click', () => {
+        target = trigger;
+        picker.showModal();
+      });
+      const clearButton = document.querySelector(`[data-media-clear="${trigger.dataset.mediaTarget}"]`);
+      clearButton?.addEventListener('click', () => reset(trigger.dataset.mediaTarget));
+    }
+
+    for (const choice of picker.querySelectorAll('[data-image]')) {
+      choice.addEventListener('click', () => {
+        if (!target) return;
+        const input = document.getElementById(target.dataset.mediaTarget);
+        const box = document.getElementById(target.dataset.mediaPreview);
+        const label = document.getElementById(target.dataset.mediaName);
+        if (input) input.value = choice.dataset.image;
+        if (box) box.replaceChildren(choice.firstElementChild.cloneNode(true));
+        if (label) label.textContent = choice.dataset.name;
+        const clearButton = document.querySelector(`[data-media-clear="${target.dataset.mediaTarget}"]`);
+        if (clearButton) clearButton.hidden = false;
+        picker.close();
+      });
+    }
+  }
+}
