@@ -72,8 +72,15 @@
         @if (session('notice'))
           <p class="message success" role="status">{{ session('notice') }}</p>
         @endif
+        @if (session('warning'))
+          <p class="message warning" role="status">{{ session('warning') }}</p>
+        @endif
         @if ($errors->any())
           <p class="message error" role="alert">{{ $errors->first() }}</p>
+        @endif
+
+        @if ($section === AdminSection::Brands)
+          @include('admin.partials.import')
         @endif
 
         @if ($section->isSettings())

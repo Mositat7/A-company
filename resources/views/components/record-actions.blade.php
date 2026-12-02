@@ -19,6 +19,9 @@
     @if ($section === 'categories')
         <a class="record-action-link"
            href="{{ route('admin.index', ['section' => 'categories', 'parent' => $id]) }}#catalogue-editor">افزودن زیرمجموعه</a>
+    @elseif ($section === 'brands')
+        <a class="record-action-link"
+           href="{{ route('admin.index', ['section' => 'brands', 'import' => $id]) }}#excel-import">ورود اکسل</a>
     @elseif ($section === 'distributors')
         @php($url = route('distribution.show', ['distributor' => $id]))
         <a class="record-action-link" href="{{ $url }}" target="_blank" rel="noopener">کاتالوگ</a>

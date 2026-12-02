@@ -80,6 +80,9 @@ class DashboardController extends Controller
             'categoryOptions' => $this->catalogue->categoryOptions(),
             'parentCategoryOptions' => $this->catalogue->categoryOptions($edit !== '' ? $edit : null),
             'selectedImage' => $selectedImageId !== '' ? ($state['images'][$selectedImageId] ?? null) : null,
+            'importBrandId' => $section === AdminSection::Brands
+                ? (string) $request->query('import', $edit)
+                : '',
             'smsReady' => $this->sms->isConfigured(),
             'settings' => $settings,
             'settingsLogo' => $this->imageRecord($settings['site_logo'] ?? ''),

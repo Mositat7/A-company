@@ -4,6 +4,7 @@ use App\Enums\AdminSection;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ImageController;
+use App\Http\Controllers\Admin\ProductImportController;
 use App\Http\Controllers\Admin\RecordController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SmsController;
@@ -73,6 +74,10 @@ Route::prefix('admin')->name('admin.')->middleware('throttle:admin')->group(func
     Route::post('/products/{product}/toggle', [RecordController::class, 'toggleProduct'])
         ->middleware(['admin', 'throttle:admin-write'])
         ->name('products.toggle');
+
+    Route::post('/import/products', [ProductImportController::class, 'store'])
+        ->middleware(['admin', 'throttle:admin-uploads'])
+        ->name('import.products');
 
     Route::post('/images', [ImageController::class, 'store'])
         ->middleware(['admin', 'throttle:admin-uploads'])
