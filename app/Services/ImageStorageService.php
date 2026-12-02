@@ -10,6 +10,8 @@ use Throwable;
 
 class ImageStorageService
 {
+    public function __construct(private CatalogueService $catalogue) {}
+
     /**
      * Store a new library image or replace the file of an existing one.
      */
@@ -102,7 +104,7 @@ class ImageStorageService
                     ? [$existing->path, $existing->preview, $existing->detail]
                     : [];
 
-                $image = $existing ?? new Image();
+                $image = $existing ?? new Image;
                 $image->fill($attributes);
                 $image->id = $imageId ?? $fileId;
 
@@ -125,6 +127,7 @@ class ImageStorageService
         }
 
         $this->deleteFiles($unusedFiles);
+        $this->catalogue->refresh();
 
         return $image->refresh();
     }
@@ -141,6 +144,7 @@ class ImageStorageService
         $image->delete();
 
         $this->deleteFiles($this->unusedPaths($paths));
+        $this->catalogue->refresh();
     }
 
     /**
