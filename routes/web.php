@@ -57,6 +57,8 @@ Route::prefix('admin')->name('admin.')->middleware('throttle:admin')->group(func
     Route::get('/', [DashboardController::class, 'index'])->name('index');
     Route::get('/index.php', static fn () => redirect()->to(route('admin.index'), 301))->name('index.legacy');
 
+    Route::get('/login', static fn () => redirect()->to(route('admin.index')))
+        ->name('login.form');
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:admin-login')
         ->name('login');
