@@ -120,10 +120,12 @@ class CatalogueService
         $distributors = [];
 
         foreach (Distributor::query()->with('brands')->orderBy('position')->orderBy('id')->get() as $distributor) {
-            $distributors[$distributor->id] = [
+            $distributors[$distributor->id] = $this->withoutNulls([
                 'name' => $distributor->name,
+                'image' => $distributor->image_id,
+                'intro' => $distributor->intro,
                 'brands' => $distributor->brands->pluck('id')->values()->all(),
-            ];
+            ]);
         }
 
         return [

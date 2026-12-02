@@ -10,7 +10,11 @@
         'parent' => $section === AdminSection::Categories ? request()->query('parent') : null,
     ])).'#catalogue-editor';
     $recordSingular = $section->singular();
-    $imageLabel = $section === AdminSection::Brands ? 'لوگوی برند' : 'عکس';
+    $imageLabel = match ($section) {
+        AdminSection::Brands => 'لوگوی برند',
+        AdminSection::Distributors => 'لوگوی پخش',
+        default => 'عکس',
+    };
     $recordName = (string) ($record['name'] ?? '');
     $recordImage = $selectedImage;
     $selectedBrands = $record['brands'] ?? [];
@@ -246,6 +250,9 @@
                         <a href="{{ $distributionUrl }}" target="_blank" rel="noopener">باز کردن کاتالوگ</a>
                       </div>
                     @endif
+                    <label for="intro">معرفی مجموعه</label>
+                    <textarea id="intro" name="intro" rows="5" maxlength="3000" placeholder="متن معرفی این پخش">{{ $record['intro'] ?? '' }}</textarea>
+                    <small>این متن در صفحهٔ اختصاصی پخش نمایش داده می‌شود و توضیحات سئوی همان صفحه را می‌سازد.</small>
                     <fieldset class="brand-checks">
                       <legend>برندهای این پخش</legend>
                       @foreach ($state['brands'] as $id => $brand)
@@ -255,23 +262,25 @@
                         </label>
                       @endforeach
                     </fieldset>
-                  @else
-                    <div class="photo-field">
-                      <input type="hidden" name="image" id="image" value="{{ $selectedImage ? ($record['image'] ?? '') : '' }}">
-                      <div id="photo-preview"><x-thumb :image="$selectedImage" /></div>
-                      <div>
-                        <span id="photo-name">{{ $selectedImage['label'] ?? $imageLabel.'ی انتخاب نشده است' }}</span>
-                        <button type="button" id="pick-photo" aria-haspopup="dialog">انتخاب {{ $imageLabel }} از کتابخانه</button>
-                        @if ($section !== AdminSection::Products)
-                          <button type="button" id="clear-photo" @if (! $selectedImage) hidden @endif>برداشتن {{ $imageLabel }}</button>
-                        @endif
-                      </div>
+                  @endif
+
+                  <div class="photo-field">
+                    <input type="hidden" name="image" id="image" value="{{ $selectedImage ? ($record['image'] ?? '') : '' }}">
+                    <div id="photo-preview"><x-thumb :image="$selectedImage" /></div>
+                    <div>
+                      <span id="photo-name">{{ $selectedImage['label'] ?? $imageLabel.'ی انتخاب نشده است' }}</span>
+                      <button type="button" id="pick-photo" aria-haspopup="dialog">انتخاب {{ $imageLabel }} از کتابخانه</button>
+                      @if ($section !== AdminSection::Products)
+                        <button type="button" id="clear-photo" @if (! $selectedImage) hidden @endif>برداشتن {{ $imageLabel }}</button>
+                      @endif
                     </div>
-                    @if ($section === AdminSection::Products)
-                      <small>{{ $imageLabel }} محصول الزامی است.</small>
-                    @elseif ($section === AdminSection::Brands)
-                      <small>لوگو در کاتالوگ و صفحه‌های عمومی کنار نام برند نمایش داده می‌شود.</small>
-                    @endif
+                  </div>
+                  @if ($section === AdminSection::Products)
+                    <small>{{ $imageLabel }} محصول الزامی است.</small>
+                  @elseif ($section === AdminSection::Brands)
+                    <small>لوگو در کاتالوگ و صفحه‌های عمومی کنار نام برند نمایش داده می‌شود.</small>
+                  @elseif ($section === AdminSection::Distributors)
+                    <small>لوگو در سربرگ صفحهٔ اختصاصی پخش، تصویر اشتراک‌گذاری و داده‌های سئو استفاده می‌شود.</small>
                   @endif
                 @endif
 
@@ -310,7 +319,7 @@
     </dialog>
   @endif
 
-  @if (! $isImages && ! $section->isSms() && $section !== AdminSection::Distributors)
+  @if (! $isImages && ! $section->isSms())
     <dialog class="media-picker" id="media-picker" aria-labelledby="media-title">
       <header class="panel-heading">
         <span class="panel-icon"><x-admin-icon name="image" /></span>

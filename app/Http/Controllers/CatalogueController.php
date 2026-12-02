@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Throwable;
 
 class CatalogueController extends Controller
@@ -105,17 +106,33 @@ class CatalogueController extends Controller
             JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
         );
 
+        $canonical = route('distribution.show', ['distributor' => $record->id]);
+        $intro = trim((string) $record->intro);
+        $logo = $record->image_id !== null ? $this->imageUrl($record->image_id) : null;
+
         $seo = $this->seo(
             $record->name,
             noIndex: true,
-            canonical: route('distribution.show', ['distributor' => $record->id]),
+            canonical: $canonical,
+            pageDescription: $intro !== '' ? Str::limit($intro, 160) : null,
+            pageImage: $logo,
         );
+
+        $seo['logo'] = $logo ?? $seo['logo'];
+        $seo['json_ld'] = (string) json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            'name' => $record->name,
+            'url' => $canonical,
+            'description' => $seo['description'],
+            ...($seo['logo'] !== null ? ['logo' => $seo['logo']] : []),
+        ], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         return $this->htmlResponse(
             $request,
             view('catalogue', [
                 'pageTitle' => $seo['title'],
-                'intro' => $record->name,
+                'intro' => $intro !== '' ? $intro : $record->name,
                 'about' => Setting::all()['about'] ?? '',
                 'seo' => $seo,
                 'inlineData' => $data,
@@ -158,8 +175,13 @@ class CatalogueController extends Controller
      *     json_ld: string
      * }
      */
-    private function seo(?string $pageName = null, bool $noIndex = false, ?string $canonical = null): array
-    {
+    private function seo(
+        ?string $pageName = null,
+        bool $noIndex = false,
+        ?string $canonical = null,
+        ?string $pageDescription = null,
+        ?string $pageImage = null,
+    ): array {
         $settings = Setting::all();
         $siteName = trim((string) ($settings['site_name'] ?? '')) ?: 'گروه آرسام';
         $about = trim((string) ($settings['about'] ?? ''));
@@ -175,6 +197,14 @@ class CatalogueController extends Controller
         $description = $description !== '' ? $description : $about;
         $logo = $this->imageUrl((string) ($settings['site_logo'] ?? ''));
         $image = $this->imageUrl((string) ($settings['seo_image'] ?? '')) ?? $logo;
+
+        if ($pageDescription !== null && trim($pageDescription) !== '') {
+            $description = trim($pageDescription);
+        }
+
+        if ($pageImage !== null) {
+            $image = $pageImage;
+        }
 
         $jsonLd = [
             '@context' => 'https://schema.org',

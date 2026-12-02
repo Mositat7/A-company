@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Distributor extends Model
@@ -16,6 +17,8 @@ class Distributor extends Model
     protected $fillable = [
         'id',
         'name',
+        'image_id',
+        'intro',
         'position',
     ];
 
@@ -27,6 +30,11 @@ class Distributor extends Model
         return [
             'position' => 'integer',
         ];
+    }
+
+    public function image(): BelongsTo
+    {
+        return $this->belongsTo(Image::class, 'image_id');
     }
 
     public function brands(): BelongsToMany

@@ -41,7 +41,7 @@ class DashboardController extends Controller
         }
 
         if ($section->hasRecords()) {
-            foreach (['name', 'code', 'image', 'brand', 'category', 'parent', 'type', 'model', 'description'] as $key) {
+            foreach (['name', 'code', 'image', 'brand', 'category', 'parent', 'type', 'model', 'description', 'intro'] as $key) {
                 if ($request->old($key) !== null) {
                     $record[$key] = $request->old($key);
                 }

@@ -51,6 +51,8 @@ class SaveRecordRequest extends FormRequest
             ],
             'distributors' => [
                 ...$rules,
+                'intro' => ['nullable', 'string', 'max:3000'],
+                'image' => ['nullable', 'string', 'max:80', 'exists:images,id'],
                 'brands' => ['nullable', 'array'],
                 'brands.*' => ['string', 'max:80', 'distinct', 'exists:brands,id'],
             ],
@@ -91,6 +93,7 @@ class SaveRecordRequest extends FormRequest
             'type' => 'گروه محصول',
             'model' => 'مدل یا کد کالا',
             'description' => 'توضیحات و مشخصات محصول',
+            'intro' => 'معرفی مجموعه',
             'brands' => 'برندهای پخش',
         ];
     }

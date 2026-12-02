@@ -358,8 +358,20 @@ class CatalogueAdminService
             ]);
         }
 
+        $imageId = $this->nullableId(Arr::get($data, 'image'));
+
+        if ($imageId !== null && ! Image::query()->whereKey($imageId)->exists()) {
+            throw ValidationException::withMessages([
+                'image' => 'عکس انتخاب‌شده پیدا نشد.',
+            ]);
+        }
+
         $distributor ??= new Distributor;
-        $distributor->name = $name;
+        $distributor->fill([
+            'name' => $name,
+            'image_id' => $imageId,
+            'intro' => $this->nullableText(Arr::get($data, 'intro')),
+        ]);
 
         if (! $distributor->exists) {
             $distributor->id = $recordId ?? bin2hex(random_bytes(10));
