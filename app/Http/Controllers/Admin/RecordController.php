@@ -38,6 +38,24 @@ class RecordController extends Controller
             ->with('notice', 'تغییرات در کاتالوگ ذخیره شد.');
     }
 
+    public function toggleProduct(string $product, CatalogueAdminService $admin): RedirectResponse
+    {
+        try {
+            $active = $admin->toggleProduct($product);
+        } catch (ValidationException $error) {
+            throw $error;
+        } catch (Throwable $error) {
+            report($error);
+
+            return back()->with('error', 'تغییر وضعیت محصول انجام نشد. دوباره تلاش کنید.');
+        }
+
+        return back()->with(
+            'notice',
+            $active ? 'محصول فعال شد و در کاتالوگ نمایش داده می‌شود.' : 'محصول غیرفعال شد و از کاتالوگ پنهان شد.'
+        );
+    }
+
     public function destroy(Request $request, string $section, CatalogueAdminService $admin): RedirectResponse
     {
         $adminSection = $this->section($section);

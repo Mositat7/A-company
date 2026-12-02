@@ -120,12 +120,17 @@
                         <span class="record-symbol"><x-admin-icon :name="$section->icon()" /></span>
                       @endif
                       <div class="record-text">
-                        <strong>{{ $item['name'] }}</strong>
+                        <strong>
+                          {{ $item['name'] }}
+                          @if ($section === AdminSection::Products && ! ($item['active'] ?? true))
+                            <span class="status-badge inactive">غیرفعال</span>
+                          @endif
+                        </strong>
                         @if (! empty($subtitles[$id]))
                           <small>{{ $subtitles[$id] }}</small>
                         @endif
                       </div>
-                      <x-record-actions :section="$section->value" :id="(string) $id" :name="$item['name']" :selected="(string) $id === $edit" />
+                      <x-record-actions :section="$section->value" :id="(string) $id" :name="$item['name']" :active="$item['active'] ?? true" :selected="(string) $id === $edit" />
                     </li>
                   @endforeach
                 </ul>
@@ -170,6 +175,10 @@
                   <input id="name" name="name" maxlength="120" value="{{ $recordName }}" required>
 
                   @if ($section === AdminSection::Products)
+                    <label for="code">کد محصول</label>
+                    <input id="code" name="code" maxlength="80" value="{{ $record['code'] ?? '' }}" dir="ltr">
+                    <small>کد محصول برای ورود اکسل و غیرفعال‌سازی خودکار محصولات استفاده می‌شود.</small>
+
                     <div class="field-pair">
                       <div>
                         <label for="brand">برند</label>

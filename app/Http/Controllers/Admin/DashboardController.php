@@ -41,7 +41,7 @@ class DashboardController extends Controller
         }
 
         if ($section->hasRecords()) {
-            foreach (['name', 'image', 'brand', 'category', 'parent', 'type', 'model', 'description'] as $key) {
+            foreach (['name', 'code', 'image', 'brand', 'category', 'parent', 'type', 'model', 'description'] as $key) {
                 if ($request->old($key) !== null) {
                     $record[$key] = $request->old($key);
                 }
@@ -123,9 +123,13 @@ class DashboardController extends Controller
 
         foreach ($state[$section->value] ?? [] as $id => $item) {
             $subtitles[$id] = match ($section) {
-                AdminSection::Products => ($state['brands'][$item['brand'] ?? '']['name'] ?? '').' · '.$this->catalogue->categoryLabel(
-                    $this->catalogue->categoryTrail($state['categories'], (string) ($item['category'] ?? ''))
-                ),
+                AdminSection::Products => implode(' · ', array_filter([
+                    $state['brands'][$item['brand'] ?? '']['name'] ?? '',
+                    $this->catalogue->categoryLabel(
+                        $this->catalogue->categoryTrail($state['categories'], (string) ($item['category'] ?? ''))
+                    ),
+                    $item['code'] ?? '',
+                ])),
                 AdminSection::Categories => $this->categorySubtitle((string) $id, $state),
                 AdminSection::Distributors => count($item['brands'] ?? []).' برند',
                 default => '',

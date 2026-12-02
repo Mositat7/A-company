@@ -96,6 +96,31 @@ class CatalogueAdminService
     }
 
     /**
+     * Flip a product's visibility on the public catalogue.
+     */
+    public function toggleProduct(string $recordId): bool
+    {
+        $active = DB::transaction(function () use ($recordId): bool {
+            $product = Product::query()->find($recordId);
+
+            if ($product === null) {
+                throw ValidationException::withMessages([
+                    'record_id' => 'این محصول در کاتالوگ پیدا نشد.',
+                ]);
+            }
+
+            $product->is_active = ! $product->is_active;
+            $product->save();
+
+            return (bool) $product->is_active;
+        });
+
+        $this->catalogue->refresh();
+
+        return $active;
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      */
     private function saveBrand(?string $recordId, string $name, array $data): string
@@ -116,7 +141,7 @@ class CatalogueAdminService
             ]);
         }
 
-        $brand ??= new Brand();
+        $brand ??= new Brand;
         $brand->fill([
             'name' => $name,
             'image_id' => $imageId,
@@ -173,7 +198,7 @@ class CatalogueAdminService
             ]);
         }
 
-        $category ??= new Category();
+        $category ??= new Category;
         $category->fill([
             'name' => $name,
             'parent_id' => $parentId,
@@ -267,9 +292,26 @@ class CatalogueAdminService
             ]);
         }
 
-        $product ??= new Product();
+        $code = $this->nullableText(Arr::get($data, 'code'));
+
+        if ($code !== null) {
+            $duplicate = Product::query()
+                ->where('brand_id', $brandId)
+                ->where('code', $code)
+                ->when($product !== null, static fn ($query) => $query->where('id', '!=', $product->id))
+                ->exists();
+
+            if ($duplicate) {
+                throw ValidationException::withMessages([
+                    'code' => 'این کد محصول قبلاً برای همین برند ثبت شده است.',
+                ]);
+            }
+        }
+
+        $product ??= new Product;
         $product->fill([
             'name' => $name,
+            'code' => $code,
             'brand_id' => $brandId,
             'category_id' => $categoryId,
             'image_id' => $imageId,
@@ -277,6 +319,7 @@ class CatalogueAdminService
             'model' => $this->nullableText(Arr::get($data, 'model')),
             'description' => (string) Arr::get($data, 'description', ''),
             'sample' => ($image['rows'] ?? 0) > 0,
+            'is_active' => $product->exists ? $product->is_active : true,
         ]);
 
         if (! $product->exists) {
@@ -315,7 +358,7 @@ class CatalogueAdminService
             ]);
         }
 
-        $distributor ??= new Distributor();
+        $distributor ??= new Distributor;
         $distributor->name = $name;
 
         if (! $distributor->exists) {

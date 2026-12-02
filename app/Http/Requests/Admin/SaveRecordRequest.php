@@ -41,6 +41,7 @@ class SaveRecordRequest extends FormRequest
             ],
             'products' => [
                 ...$rules,
+                'code' => ['nullable', 'string', 'max:80'],
                 'image' => ['required', 'string', 'max:80', 'exists:images,id'],
                 'brand' => ['required', 'string', 'max:80', 'exists:brands,id'],
                 'category' => ['required', 'string', 'max:80', 'exists:categories,id'],
@@ -82,6 +83,7 @@ class SaveRecordRequest extends FormRequest
     {
         return [
             'name' => 'نام',
+            'code' => 'کد محصول',
             'image' => 'عکس',
             'brand' => 'برند',
             'category' => 'دسته‌بندی',

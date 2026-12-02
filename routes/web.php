@@ -70,6 +70,10 @@ Route::prefix('admin')->name('admin.')->middleware('throttle:admin')->group(func
         ->middleware(['admin', 'throttle:admin-write'])
         ->name('records.destroy');
 
+    Route::post('/products/{product}/toggle', [RecordController::class, 'toggleProduct'])
+        ->middleware(['admin', 'throttle:admin-write'])
+        ->name('products.toggle');
+
     Route::post('/images', [ImageController::class, 'store'])
         ->middleware(['admin', 'throttle:admin-uploads'])
         ->name('images.store');

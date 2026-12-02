@@ -16,6 +16,7 @@ class Product extends Model
     protected $fillable = [
         'id',
         'name',
+        'code',
         'brand_id',
         'category_id',
         'image_id',
@@ -23,6 +24,7 @@ class Product extends Model
         'model',
         'description',
         'sample',
+        'is_active',
         'position',
     ];
 
@@ -32,7 +34,9 @@ class Product extends Model
     protected function casts(): array
     {
         return [
+            'code' => 'string',
             'sample' => 'boolean',
+            'is_active' => 'boolean',
             'position' => 'integer',
         ];
     }

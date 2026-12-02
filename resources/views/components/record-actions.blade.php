@@ -2,6 +2,7 @@
     'section',
     'id',
     'name',
+    'active' => true,
     'selected' => false,
 ])
 
@@ -24,6 +25,18 @@
         <button type="button" class="icon-action" data-copy-url="{{ $url }}" aria-label="کپی لینک {{ $name }}" title="کپی لینک کاتالوگ">
             <x-admin-icon name="copy" />
         </button>
+    @endif
+
+    @if ($section === 'products')
+        <form method="post" action="{{ route('admin.products.toggle', ['product' => $id]) }}">
+            @csrf
+            <button type="submit"
+                    class="icon-action toggle-action"
+                    aria-label="{{ $active ? 'غیرفعال کردن' : 'فعال کردن' }} {{ $name }}"
+                    title="{{ $active ? 'غیرفعال کردن محصول' : 'فعال کردن محصول' }}">
+                <x-admin-icon :name="$active ? 'eye-off' : 'eye'" />
+            </button>
+        </form>
     @endif
 
     <a class="icon-action"

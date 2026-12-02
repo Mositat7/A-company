@@ -187,7 +187,7 @@ function startCatalogue(data) {
     const brand = brandIndex.get(item.brand);
     const group = categoryIndex.get(item.category);
     if (!brand || !group) continue;
-    brand.items.push({...item, id, group, text: `${searchableText(item.name, item.type, item.model)} ${group.text}`});
+    brand.items.push({...item, id, group, text: `${searchableText(item.name, item.type, item.model, item.code)} ${group.text}`});
     for (const categoryId of group.trail) brand.categories.set(categoryId, categoryIndex.get(categoryId));
   }
   for (const group of categoryIndex.values()) {
@@ -356,8 +356,9 @@ function startCatalogue(data) {
     byId('detail-brand').textContent = translate(brand.name);
     byId('detail-type').textContent = translate(item.type || '');
     byId('detail-type-row').hidden = !item.type;
-    byId('detail-model').textContent = item.model || '';
-    byId('detail-model-row').hidden = !item.model;
+    const model = item.model || item.code || '';
+    byId('detail-model').textContent = model;
+    byId('detail-model-row').hidden = !model;
     byId('detail-sample').hidden = !item.sample;
     productDialog.showModal();
   }

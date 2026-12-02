@@ -105,6 +105,7 @@ class CatalogueService
         foreach (Product::query()->orderBy('position')->orderBy('id')->get() as $product) {
             $products[$product->id] = $this->withoutNulls([
                 'name' => $product->name,
+                'code' => $product->code,
                 'brand' => $product->brand_id,
                 'category' => $product->category_id,
                 'image' => $product->image_id,
@@ -112,6 +113,7 @@ class CatalogueService
                 'model' => $product->model,
                 'description' => $product->description,
                 'sample' => $product->sample,
+                'active' => $product->is_active,
             ]);
         }
 
@@ -157,6 +159,7 @@ class CatalogueService
         $products = array_filter(
             $state['products'],
             static fn (array $product): bool => isset($brands[$product['brand']])
+                && ($product['active'] ?? true)
         );
 
         $categories = array_filter(
