@@ -1,6 +1,7 @@
 @php
     $heroName = $hero['name'] ?? $seo['site_name'];
-    $heroWordmark = $hero['name_en'] ?? 'ARSAM';
+    $heroWordmark = trim((string) ($hero['name_en'] ?? ''));
+    $heroWordmark = $heroWordmark !== '' ? $heroWordmark : 'ARSAM';
     $heroIntro = $hero['intro'] ?? $intro;
     $heroLogo = $hero['logo'] ?? null;
     $heroCover = $hero['cover'] ?? null;
@@ -39,7 +40,7 @@
   <div class="entry">
     <details class="about">
       <summary>
-        <span data-i18n>دربارهٔ مجموعه</span>
+        <span data-i18n>{{ $hero !== null ? 'دربارهٔ پخش' : 'دربارهٔ مجموعه' }}</span>
         <span class="toggle" aria-hidden="true"></span>
       </summary>
       <div class="about-content">

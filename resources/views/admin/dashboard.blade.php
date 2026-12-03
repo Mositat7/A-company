@@ -250,7 +250,7 @@
                         <a href="{{ $distributionUrl }}" target="_blank" rel="noopener">باز کردن کاتالوگ</a>
                       </div>
                     @endif
-                    <label for="intro">معرفی مجموعه</label>
+                    <label for="intro">معرفی پخش</label>
                     <textarea id="intro" name="intro" rows="5" maxlength="3000" placeholder="متن معرفی این پخش">{{ $record['intro'] ?? '' }}</textarea>
                     <small>این متن در صفحهٔ اختصاصی پخش نمایش داده می‌شود و توضیحات سئوی همان صفحه را می‌سازد.</small>
                     <div class="field-pair">

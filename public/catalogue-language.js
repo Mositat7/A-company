@@ -4,6 +4,7 @@ const englishCatalogueText = new Map(Object.entries({
   'انتخاب زبان': 'Choose language',
   'کاتالوگ محصولات خانه و محل کار': 'Catalogue for home and work',
   'دربارهٔ مجموعه': 'About us',
+  'دربارهٔ پخش': 'About this distribution',
   'گروه آرسام مجموعه‌ای از کالاهای خانگی، دیجیتال و تجهیزات اداری را در یک کاتالوگ معرفی می‌کند.': 'Explore home appliances, electronics and office equipment in the Arsam Group catalogue.',
   'مشاهدهٔ کاتالوگ': 'Browse the catalogue',
   'بازگشت به معرفی': 'Back to overview',

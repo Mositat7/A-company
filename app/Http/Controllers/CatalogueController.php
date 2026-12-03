@@ -139,7 +139,9 @@ class CatalogueController extends Controller
         $content = Cache::remember($cacheKey, 120, fn (): string => view('catalogue', [
             'pageTitle' => $seo['title'],
             'intro' => $intro !== '' ? $intro : $record->name,
-            'about' => Setting::all()['about'] ?? '',
+            'about' => $intro !== ''
+                ? $intro
+                : 'کاتالوگ اختصاصی '.$record->name.'؛ برندها و گروه‌های محصولات این پخش در ادامه آمده است.',
             'seo' => $seo,
             'hero' => $hero,
             'inlineData' => $data,

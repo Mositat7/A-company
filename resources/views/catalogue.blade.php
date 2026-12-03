@@ -51,7 +51,7 @@
       @endif
       <span data-i18n>{{ $seo['site_name'] }}</span>
     </a>
-    <span class="masthead-label" data-i18n>معرفی مجموعه</span>
+    <span class="masthead-label" data-i18n>{{ ($hero['name'] ?? '') !== '' ? $hero['name'] : 'معرفی مجموعه' }}</span>
     <details class="language-picker" id="language-picker" hidden>
       <summary aria-label="انتخاب زبان" data-i18n-label>
         <span class="language-globe" aria-hidden="true"></span>
