@@ -42,16 +42,23 @@
   <script src="{{ asset('catalogue.js') }}" defer></script>
 </head>
 <body>
+  @php
+      $hero = $hero ?? null;
+      $mastheadName = trim((string) ($hero['name'] ?? ''));
+      $mastheadName = $mastheadName !== '' ? $mastheadName : $seo['site_name'];
+      $mastheadLogo = ($hero['logo'] ?? null) ?? $seo['logo'];
+  @endphp
+
   <header class="masthead shell" id="top">
-    <a class="wordmark" href="{{ route('home') }}">
-      @if ($seo['logo'] !== null)
-        <img class="wordmark-logo" src="{{ $seo['logo'] }}" alt="{{ $seo['site_name'] }}" width="32" height="32" decoding="async">
+    <a class="wordmark @if ($hero !== null) wordmark--brand @endif" href="{{ route('home') }}">
+      @if ($mastheadLogo !== null)
+        <img class="wordmark-logo" src="{{ $mastheadLogo }}" alt="" width="32" height="32" decoding="async">
       @else
         <span class="mini-mark" aria-hidden="true"></span>
       @endif
-      <span data-i18n>{{ $seo['site_name'] }}</span>
+      <span data-i18n>{{ $mastheadName }}</span>
     </a>
-    <span class="masthead-label" data-i18n>{{ ($hero['name'] ?? '') !== '' ? $hero['name'] : 'معرفی مجموعه' }}</span>
+    <span class="masthead-label" data-i18n>{{ $hero !== null ? '' : 'معرفی مجموعه' }}</span>
     <details class="language-picker" id="language-picker" hidden>
       <summary aria-label="انتخاب زبان" data-i18n-label>
         <span class="language-globe" aria-hidden="true"></span>

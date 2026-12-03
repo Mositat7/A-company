@@ -19,7 +19,7 @@
            alt="" fetchpriority="high" decoding="async">
     @endif
     @if ($heroWordmark !== '')
-      <span class="art-type" lang="en" dir="ltr">{{ $heroWordmark }}</span>
+      <span class="art-type" lang="en" dir="ltr" style="--wm-scale: {{ round(max(mb_strlen($heroWordmark), 1) * 0.62, 2) }}">{{ $heroWordmark }}</span>
     @endif
   </div>
 

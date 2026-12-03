@@ -83,6 +83,12 @@ a {
   background: #fff;
 }
 
+.wordmark--brand .wordmark-logo {
+  width: auto;
+  max-width: 108px;
+  height: 30px;
+}
+
 .masthead-label {
   justify-self: center;
   text-align: center;
@@ -190,6 +196,7 @@ a {
   -webkit-background-clip: text;
   background-clip: text;
   font: 700 clamp(5rem, 17vw, 16rem)/1 Georgia, serif;
+  font-size: min(clamp(5rem, 17vw, 16rem), calc(min(1180px, 100vw - 64px) / var(--wm-scale, 3.1)));
   letter-spacing: -.06em;
   user-select: none;
 }
@@ -783,6 +790,8 @@ h1 {
 
   .brand-art {
     inset-block: 1rem 24%;
+    align-items: start;
+    padding-top: 1.5rem;
   }
 
   .entry {
