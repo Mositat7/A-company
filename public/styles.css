@@ -1046,6 +1046,19 @@ h1 {
 }
 .shelf-path [aria-current] { font-weight: 800; }
 .shelf-path-divider { color: #627771; }
+.shelf-search { grid-column: 1 / -1; }
+.shelf-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: .4rem .7rem;
+  border: 1px solid #b8c3b9;
+  border-radius: 9px;
+  background: #fffdf8;
+  color: #223234;
+  font: inherit;
+  font-size: .9rem;
+}
+.shelf-search input:focus-visible { outline-color: #376568; outline-offset: 2px; }
 .shelf-path-divider, .shelf-category-arrow { direction: ltr; unicode-bidi: isolate; }
 [dir="rtl"] .shelf-path-divider, [dir="rtl"] .shelf-category-arrow { transform: scaleX(-1); }
 

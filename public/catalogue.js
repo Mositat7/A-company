@@ -63,6 +63,9 @@ function startCatalogue(data) {
       <div class="shelf-header" id="shelf-header">
         <button class="shelf-back" id="shelf-back" type="button" aria-label="بازگشت به برندها" data-i18n data-i18n-label>برندها</button>
         <nav class="shelf-path" id="shelf-path" aria-label="مسیر دسته‌بندی" data-i18n-label></nav>
+        <div class="shelf-search">
+          <input id="shelf-search" type="search" placeholder="جست‌وجو در محصولات" data-i18n-placeholder aria-label="جست‌وجو در محصولات" data-i18n-label autocomplete="off" maxlength="120">
+        </div>
       </div>
       <div id="shelf-products"></div>
     </section>`);
@@ -105,6 +108,7 @@ function startCatalogue(data) {
   const productResultList = byId('search-product-list');
   const clearSearch = byId('clear-search');
   const productDialog = byId('product-dialog');
+  const shelfSearch = byId('shelf-search');
   const productPlaceholder = mediaUrl('assets/product-placeholder.jpg');
   const numberFormats = {fa: new Intl.NumberFormat('fa-IR'), en: new Intl.NumberFormat('en')};
   const languagePicker = byId('language-picker');
@@ -402,6 +406,8 @@ function startCatalogue(data) {
 
   function goToCategory(category) {
     shelfView.category = category;
+    shelfView.query = '';
+    shelfSearch.value = '';
     renderShelf();
     byId('shelf-title').focus({preventScroll: true});
     window.scrollTo({top: 0, behavior: 'instant'});
@@ -433,8 +439,11 @@ function startCatalogue(data) {
     }
     shelfPath.scrollLeft = language === 'fa' ? -shelfPath.scrollWidth : shelfPath.scrollWidth;
 
-    const subcategories = children.get(category?.id ?? '') ?? [];
-    const items = directItems.get(category?.id) ?? [];
+    const query = normalize(shelfView.query ?? '');
+    const subcategories = query ? [] : children.get(category?.id ?? '') ?? [];
+    const items = query
+      ? shelfView.brand.items.filter(item => item.text.includes(query))
+      : directItems.get(category?.id) ?? [];
     products.replaceChildren();
 
     if (subcategories.length) {
@@ -474,19 +483,21 @@ function startCatalogue(data) {
       const section = element('section', '', 'product-group');
       const grid = element('div', '', 'product-grid');
       for (const item of items) grid.append(makeProductCard(brand, item.group, item));
-      section.append(element('h2', translate('محصولات'), 'shelf-section-title'), grid);
+      section.append(element('h2', translate(query ? 'نتایج جست‌وجو' : 'محصولات'), 'shelf-section-title'), grid);
       products.append(section);
     }
 
     if (!subcategories.length && !items.length) {
-      products.append(element('p', translate(category
-        ? 'هنوز محصولی در این دسته ثبت نشده است.'
-        : 'هنوز محصولی برای این برند ثبت نشده است.'), 'product-group'));
+      products.append(element('p', translate(query
+        ? 'محصولی با این عبارت پیدا نشد.'
+        : category
+          ? 'هنوز محصولی در این دسته ثبت نشده است.'
+          : 'هنوز محصولی برای این برند ثبت نشده است.'), 'product-group'));
     }
 
     byId('shelf-logo').replaceChildren(openedCard.firstElementChild.cloneNode(true));
     byId('shelf-title').textContent = translate(category?.name ?? brand.name);
-    byId('product-count').textContent = formatCount(category ? counts.get(category.id) ?? 0 : shelfView.total, 'محصول', 'product');
+    byId('product-count').textContent = formatCount(query ? items.length : category ? counts.get(category.id) ?? 0 : shelfView.total, 'محصول', 'product');
   }
 
   function openBrand(brand, items, card, category = null) {
@@ -510,7 +521,7 @@ function startCatalogue(data) {
       if (!children.has(parent)) children.set(parent, []);
       children.get(parent).push(group);
     }
-    shelfView = {brand, children, directItems, counts, total: items.length};
+    shelfView = {brand, children, directItems, counts, total: items.length, query: ''};
     directory.hidden = true;
     landing.hidden = true;
     shelf.hidden = false;
@@ -593,6 +604,11 @@ function startCatalogue(data) {
       renderBrands();
       renderProductResults([]);
     }
+  });
+  shelfSearch.addEventListener('input', () => {
+    if (!shelfView) return;
+    shelfView.query = shelfSearch.value;
+    renderShelf();
   });
   search.addEventListener('input', () => {
     selectedLabel = '';
