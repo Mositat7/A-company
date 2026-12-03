@@ -366,11 +366,32 @@ class CatalogueAdminService
             ]);
         }
 
+        $coverId = $this->nullableId(Arr::get($data, 'cover'));
+
+        if ($coverId !== null && ! Image::query()->whereKey($coverId)->exists()) {
+            throw ValidationException::withMessages([
+                'cover' => 'تصویر پس‌زمینهٔ انتخاب‌شده پیدا نشد.',
+            ]);
+        }
+
+        $accent = $this->nullableText(Arr::get($data, 'accent'));
+        $accent = $accent !== null ? strtolower($accent) : null;
+
+        if ($accent !== null && preg_match('/^#[0-9a-f]{6}$/D', $accent) !== 1) {
+            throw ValidationException::withMessages([
+                'accent' => 'کد رنگ باید در قالب #RRGGBB وارد شود.',
+            ]);
+        }
+
         $distributor ??= new Distributor;
         $distributor->fill([
             'name' => $name,
+            'name_en' => $this->nullableText(Arr::get($data, 'name_en')),
             'image_id' => $imageId,
+            'cover_image_id' => $coverId,
             'intro' => $this->nullableText(Arr::get($data, 'intro')),
+            'accent' => $accent,
+            'theme' => Arr::get($data, 'theme') === 'cover' ? 'cover' : 'logo',
         ]);
 
         if (! $distributor->exists) {
