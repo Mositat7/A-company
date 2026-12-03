@@ -606,7 +606,12 @@ function startCatalogue(data) {
     (buttons[next] ?? search).focus();
   });
   searchForm.addEventListener('focusout', event => {
-    if (!searchForm.contains(event.relatedTarget)) closeSuggestions();
+    // Related target is null when the mobile keyboard is dismissed, so keep the
+    // suggestions open until the reader actually moves focus or taps away.
+    if (event.relatedTarget && !searchForm.contains(event.relatedTarget)) closeSuggestions();
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!searchForm.contains(event.target)) closeSuggestions();
   });
   clearSearch.addEventListener('click', () => {
     search.value = '';
