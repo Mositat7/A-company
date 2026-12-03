@@ -105,6 +105,7 @@ function startCatalogue(data) {
   const productResultList = byId('search-product-list');
   const clearSearch = byId('clear-search');
   const productDialog = byId('product-dialog');
+  const productPlaceholder = mediaUrl('assets/product-placeholder.jpg');
   const numberFormats = {fa: new Intl.NumberFormat('fa-IR'), en: new Intl.NumberFormat('en')};
   const languagePicker = byId('language-picker');
   const languageTrigger = languagePicker.querySelector('summary');
@@ -352,9 +353,18 @@ function startCatalogue(data) {
     container.append(image);
   }
 
+  // Products without an uploaded photo fall back to the clinic placeholder image.
+  function setProductPhoto(container, media, fullSize = false) {
+    setMedia(container, media, fullSize);
+    if (media) return;
+    container.style.backgroundImage = 'url("' + productPlaceholder + '")';
+    container.style.backgroundSize = 'contain';
+    container.style.backgroundPosition = 'center';
+  }
+
   function showProduct(brand, group, item) {
     const photo = byId('detail-photo');
-    setMedia(photo, images[item.image], true);
+    setProductPhoto(photo, images[item.image], true);
     photo.setAttribute('aria-label', (language === 'fa' ? 'تصویر ' : 'Image of ') + translate(item.name));
     byId('detail-path').textContent = translatePath(group.path);
     byId('product-dialog-title').textContent = translate(item.name);
@@ -376,7 +386,7 @@ function startCatalogue(data) {
     product.setAttribute('aria-haspopup', 'dialog');
     const photo = element('span', '', 'product-photo');
     photo.setAttribute('aria-hidden', 'true');
-    setMedia(photo, images[item.image]);
+    setProductPhoto(photo, images[item.image]);
     const copy = element('span', '', 'shelf-product-copy');
     if (item.type) copy.append(element('small', translate(item.type)));
     copy.append(element('strong', translate(item.name) + (item.sample ? ' ' + translate(brand.name) : '')));
