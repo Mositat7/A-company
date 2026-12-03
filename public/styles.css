@@ -51,8 +51,8 @@ a {
 }
 
 .masthead {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   min-height: 72px;
   gap: 1rem;
@@ -61,6 +61,7 @@ a {
 
 .wordmark {
   display: inline-flex;
+  justify-self: start;
   align-items: center;
   gap: .65rem;
   font-weight: 800;
@@ -83,11 +84,13 @@ a {
 }
 
 .masthead-label {
+  justify-self: center;
+  text-align: center;
   color: var(--subtle);
   font-size: .9rem;
 }
 
-.language-picker { position: relative; z-index: 3; flex: none; }
+.language-picker { position: relative; z-index: 3; flex: none; justify-self: end; }
 .language-picker summary {
   display: flex;
   align-items: center;
@@ -299,6 +302,9 @@ h1 {
 }
 
 .about summary {
+  position: relative;
+  justify-content: center;
+  text-align: center;
   cursor: pointer;
   font-weight: 700;
   list-style: none;
@@ -307,6 +313,13 @@ h1 {
 
 .about summary::-webkit-details-marker {
   display: none;
+}
+
+.about summary .toggle {
+  position: absolute;
+  inset-inline-end: .9rem;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .about summary:hover {
