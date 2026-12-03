@@ -433,11 +433,13 @@ function startCatalogue(data) {
       for (const group of subcategories) {
         const card = element('button', '', 'shelf-category');
         card.type = 'button';
-        const photo = element('span', '', 'shelf-category-photo');
-        photo.setAttribute('aria-hidden', 'true');
         const media = images[group.image];
-        if (media) setMedia(photo, media);
-        else photo.textContent = translate(group.name).slice(0, 1);
+        if (media) {
+          const photo = element('span', '', 'shelf-category-photo');
+          photo.setAttribute('aria-hidden', 'true');
+          setMedia(photo, media);
+          card.append(photo);
+        }
         const copy = element('span', '', 'shelf-category-copy');
         const childCount = children.get(group.id)?.length ?? 0;
         const count = counts.get(group.id) ?? 0;
@@ -449,7 +451,7 @@ function startCatalogue(data) {
         );
         const arrow = element('span', '›', 'shelf-category-arrow');
         arrow.setAttribute('aria-hidden', 'true');
-        card.append(photo, copy, arrow);
+        card.append(copy, arrow);
         card.addEventListener('click', () => goToCategory(group));
         grid.append(card);
       }
