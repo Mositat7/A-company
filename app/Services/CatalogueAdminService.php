@@ -96,11 +96,11 @@ class CatalogueAdminService
     }
 
     /**
-     * Flip a product's visibility on the public catalogue.
+     * Flip a product's availability while keeping it visible in the catalogue.
      */
     public function toggleProduct(string $recordId): bool
     {
-        $active = DB::transaction(function () use ($recordId): bool {
+        $available = DB::transaction(function () use ($recordId): bool {
             $product = Product::query()->find($recordId);
 
             if ($product === null) {
@@ -109,15 +109,15 @@ class CatalogueAdminService
                 ]);
             }
 
-            $product->is_active = ! $product->is_active;
+            $product->is_available = ! $product->is_available;
             $product->save();
 
-            return (bool) $product->is_active;
+            return (bool) $product->is_available;
         });
 
         $this->catalogue->refresh();
 
-        return $active;
+        return $available;
     }
 
     /**

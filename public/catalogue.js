@@ -80,6 +80,7 @@ function startCatalogue(data) {
           <div class="product-dialog-copy">
             <p class="product-path" id="detail-path"></p>
             <h2 id="product-dialog-title" dir="auto"></h2>
+            <p class="product-availability" id="detail-availability" data-i18n hidden>ناموجود</p>
             <p class="detail-description" id="detail-description" dir="auto"></p>
             <dl class="product-specs">
               <div><dt data-i18n>برند</dt><dd id="detail-brand"></dd></div>
@@ -285,7 +286,12 @@ function startCatalogue(data) {
   function productSearchOption(brand, item, action) {
     return {
       label: translate(item.name),
-      detail: [translate(brand.name), item.model, translatePath(item.group.path)].filter(Boolean).join(' · '),
+      detail: [
+        translate(brand.name),
+        item.model,
+        translatePath(item.group.path),
+        item.available === false ? translate('ناموجود') : '',
+      ].filter(Boolean).join(' · '),
       media: images[item.image],
       action,
     };
@@ -352,6 +358,7 @@ function startCatalogue(data) {
     photo.setAttribute('aria-label', (language === 'fa' ? 'تصویر ' : 'Image of ') + translate(item.name));
     byId('detail-path').textContent = translatePath(group.path);
     byId('product-dialog-title').textContent = translate(item.name);
+    byId('detail-availability').hidden = item.available !== false;
     byId('detail-description').textContent = translate(item.description || '');
     byId('detail-brand').textContent = translate(brand.name);
     byId('detail-type').textContent = translate(item.type || '');
@@ -373,6 +380,7 @@ function startCatalogue(data) {
     const copy = element('span', '', 'shelf-product-copy');
     if (item.type) copy.append(element('small', translate(item.type)));
     copy.append(element('strong', translate(item.name) + (item.sample ? ' ' + translate(brand.name) : '')));
+    if (item.available === false) copy.append(element('span', translate('ناموجود'), 'product-availability'));
     const action = element('span', translate('مشاهده جزئیات'), 'product-action');
     action.setAttribute('aria-hidden', 'true');
     copy.append(action);

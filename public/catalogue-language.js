@@ -31,6 +31,7 @@ const englishCatalogueText = new Map(Object.entries({
   'مدل یا کد کالا': 'Model or item code',
   'تصویر و مشخصات نمونهٔ کاتالوگ': 'Sample image and catalogue specifications',
   'مشاهده جزئیات': 'View details',
+  'ناموجود': 'Unavailable',
   'هنوز محصولی برای این برند ثبت نشده است.': 'No products have been added for this brand yet.',
 
   'پخش سبزوار': 'Sabzevar Distribution',

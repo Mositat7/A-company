@@ -114,6 +114,7 @@ class CatalogueService
                 'description' => $product->description,
                 'sample' => $product->sample,
                 'active' => $product->is_active,
+                'available' => $product->is_available,
             ]);
         }
 

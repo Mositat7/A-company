@@ -133,15 +133,20 @@
                       <div class="record-text">
                         <strong>
                           {{ $item['name'] }}
-                          @if ($section === AdminSection::Products && ! ($item['active'] ?? true))
-                            <span class="status-badge inactive">غیرفعال</span>
+                          @if ($section === AdminSection::Products)
+                            @if (! ($item['active'] ?? true))
+                              <span class="status-badge inactive">غیرفعال</span>
+                            @endif
+                            @if (! ($item['available'] ?? true))
+                              <span class="status-badge unavailable">ناموجود</span>
+                            @endif
                           @endif
                         </strong>
                         @if (! empty($subtitles[$id]))
                           <small>{{ $subtitles[$id] }}</small>
                         @endif
                       </div>
-                      <x-record-actions :section="$section->value" :id="(string) $id" :name="$item['name']" :active="$item['active'] ?? true" :selected="(string) $id === $edit" />
+                      <x-record-actions :section="$section->value" :id="(string) $id" :name="$item['name']" :available="$item['available'] ?? true" :selected="(string) $id === $edit" />
                     </li>
                   @endforeach
                 </ul>
@@ -188,7 +193,7 @@
                   @if ($section === AdminSection::Products)
                     <label for="code">کد محصول</label>
                     <input id="code" name="code" maxlength="80" value="{{ $record['code'] ?? '' }}" dir="ltr">
-                    <small>کد محصول برای ورود اکسل و غیرفعال‌سازی خودکار محصولات استفاده می‌شود.</small>
+                    <small>کد محصول برای ورود اکسل و علامت‌گذاری خودکار محصولات ناموجود استفاده می‌شود.</small>
 
                     <div class="field-pair">
                       <div>

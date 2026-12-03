@@ -1142,6 +1142,8 @@ h1 {
 .shelf-product strong { font-size: 1rem; line-height: 1.55; }
 .shelf-product small { color: #4c5e5c; font-size: .8rem; }
 .product-action { width: fit-content; margin-top: .28rem; padding-block: .12rem; border-bottom: 1px solid #b1c1b2; color: #325f58; font-size: .82rem; font-weight: 700; }
+.product-availability { width: fit-content; padding: .12rem .5rem; border-radius: 999px; background: #fff0f2; color: #8a2f3f; font-size: .75rem; font-weight: 700; }
+.product-dialog-copy > .product-availability { margin: .2rem 0 .45rem; font-size: .82rem; }
 
 .product-photo {
   display: block;
