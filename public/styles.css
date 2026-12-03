@@ -180,6 +180,7 @@ a {
   z-index: 2;
   display: block;
   margin-inline: auto;
+  text-align: center;
   color: transparent;
   -webkit-text-stroke: 1px #d6c3a151;
   font: 700 clamp(5rem, 17vw, 16rem)/1 Georgia, serif;
