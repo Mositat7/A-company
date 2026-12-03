@@ -263,14 +263,14 @@ function startCatalogue(data) {
   }
 
   function renderSearchOptions(list, options) {
-    list.replaceChildren(...options.map(({label, detail, action, media}) => {
+    list.replaceChildren(...options.map(({label, detail, action, media, product}) => {
       const row = element('li');
       const button = element('button', '', 'search-option');
       button.type = 'button';
-      if (media) {
+      if (product) {
         const thumbnail = element('span', '', 'search-product-photo');
         thumbnail.setAttribute('aria-hidden', 'true');
-        setMedia(thumbnail, media);
+        setProductPhoto(thumbnail, media);
         button.append(thumbnail);
         button.setAttribute('aria-haspopup', 'dialog');
       }
@@ -294,6 +294,7 @@ function startCatalogue(data) {
         item.available === false ? translate('ناموجود') : '',
       ].filter(Boolean).join(' · '),
       media: images[item.image],
+      product: true,
       action,
     };
   }
