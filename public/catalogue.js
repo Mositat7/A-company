@@ -1,6 +1,6 @@
 const byId = id => document.getElementById(id);
 const catalogueRoot = document.documentElement;
-const catalogueFeedUrl = catalogueRoot.dataset.catalogueFeed || 'catalogue-feed.js';
+const catalogueFeedUrl = catalogueRoot.dataset.catalogueFeed || 'catalogue-feed.php';
 const catalogueSeedUrl = catalogueRoot.dataset.catalogueSeed || 'catalogue-seed.js';
 const catalogueMediaBase = catalogueRoot.dataset.mediaBase || document.baseURI;
 const mediaUrl = path => new URL(path, catalogueMediaBase).href;
